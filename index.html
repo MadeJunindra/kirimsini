@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kirim Link</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--fg:#1b1f24;--muted:#6b7280;--accent:#16a34a;--accent-fg:#fff;--line:#e5e7eb}
+  @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--fg:#e8eaed;--muted:#9aa0a6;--accent:#22c55e;--accent-fg:#06200f;--line:#2a2f37}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{max-width:560px;margin:0 auto;padding:24px 16px}
+  h1{font-size:22px;margin:0 0 4px}
+  p.sub{margin:0 0 20px;color:var(--muted);font-size:14px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button{flex:1;padding:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;font-size:15px;cursor:pointer}
+  .tabs button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font-size:16px}
+  input.code{font:600 26px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;text-transform:uppercase;text-align:center}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .btn{padding:12px 16px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+  .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500}
+  .btn.full{width:100%}
+  .codebig{font:700 40px/1 ui-monospace,Menlo,monospace;letter-spacing:8px;text-align:center;padding:8px 0}
+  .msg{font-size:14px;color:var(--muted);margin-top:10px;min-height:1.5em}
+  ul{list-style:none;margin:0;padding:0}
+  li{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center}
+  li:first-child{border-top:0}
+  li .u{flex:1;min-width:0;word-break:break-all;font-size:14px}
+  li .t{display:block;color:var(--muted);font-size:12px}
+  .new{animation:flash 1.5s}
+  @keyframes flash{from{background:rgba(34,197,94,.25)}to{background:transparent}}
+  .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px;color:var(--fg)}
+  .chk input{width:auto}
+  .hide{display:none}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9ca3af;margin-right:6px}
+  .dot.ok{background:var(--accent)}
+  small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kirim Link 📲➜💻</h1>
+  <p class="sub">Tempel link di HP, buka di laptop mana pun — tanpa WhatsApp Web.</p>
+
+  <div class="tabs">
+    <button id="tSend" class="on">📱 Kirim (HP)</button>
+    <button id="tRecv">💻 Terima (Laptop)</button>
+  </div>
+
+  <!-- KIRIM -->
+  <section id="send">
+    <div class="card">
+      <label>Kode kamu (ketik kode ini di laptop)</label>
+      <div class="codebig" id="myCode">------</div>
+      <div class="row">
+        <button class="btn ghost" id="newCode" style="flex:1">Ganti kode</button>
+        <button class="btn ghost" id="editCode" style="flex:1">Pakai kode lain</button>
+      </div>
+    </div>
+    <div class="card">
+      <label for="link">Link yang mau dibuka di laptop</label>
+      <input id="link" type="url" placeholder="https://..." autocomplete="off">
+      <div class="row">
+        <button class="btn ghost" id="paste" style="flex:1">📋 Tempel</button>
+        <button class="btn" id="sendBtn" style="flex:2">Kirim ke laptop</button>
+      </div>
+      <div class="msg" id="sendMsg"></div>
+    </div>
+  </section>
+
+  <!-- TERIMA -->
+  <section id="recv" class="hide">
+    <div class="card" id="joinCard">
+      <label for="code">Masukkan kode dari HP</label>
+      <input id="code" class="code" maxlength="6" autocomplete="off" placeholder="ABC123">
+      <button class="btn full" id="joinBtn" style="margin-top:10px">Sambungkan</button>
+      <div class="msg" id="joinMsg"></div>
+    </div>
+    <div class="card hide" id="listCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div><span class="dot" id="dot"></span><span id="status">Menyambung…</span></div>
+        <button class="btn ghost" id="leave" style="padding:6px 10px;font-size:13px">Keluar</button>
+      </div>
+      <ul id="list"></ul>
+      <div class="msg" id="empty">Belum ada link. Kirim dari HP, nanti muncul di sini otomatis.</div>
+      <label class="chk"><input type="checkbox" id="auto"> Langsung buka link baru otomatis</label>
+      <small class="note">Kalau "buka otomatis" diblokir browser, izinkan pop-up untuk halaman ini (ikon di address bar).</small>
+    </div>
+  </section>
+
+  <small class="note">Link disimpan sementara (±12 jam) di server relay publik ntfy.sh. Jangan kirim link rahasia/berisi password.</small>
+</main>
+
+<script>
+const RELAY = 'https://ntfy.sh/';
+const PREFIX = 'kirimlink-v1-';
+const CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
+  set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k) }catch(e){} }
+};
+const topic = code => PREFIX + code.toUpperCase();
+const clean = s => (s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+
+function genCode(){
+  const a = new Uint32Array(6); crypto.getRandomValues(a);
+  return Array.from(a, n => CHARS[n % CHARS.length]).join('');
+}
+
+/* ---------- tabs ---------- */
+function show(mode){
+  $('tSend').classList.toggle('on', mode==='send');
+  $('tRecv').classList.toggle('on', mode==='recv');
+  $('send').classList.toggle('hide', mode!=='send');
+  $('recv').classList.toggle('hide', mode!=='recv');
+  store.set('mode', mode);
+}
+$('tSend').onclick = () => show('send');
+$('tRecv').onclick = () => show('recv');
+
+/* ---------- KIRIM ---------- */
+let myCode = clean(store.get('myCode'));
+if (myCode.length !== 6){ myCode = genCode(); store.set('myCode', myCode); }
+$('myCode').textContent = myCode;
+
+$('newCode').onclick = () => {
+  if (!confirm('Ganti kode? Laptop harus memasukkan kode baru.')) return;
+  myCode = genCode(); store.set('myCode', myCode); $('myCode').textContent = myCode;
+};
+$('editCode').onclick = () => {
+  const c = clean(prompt('Masukkan kode 6 karakter:', myCode));
+  if (c.length === 6){ myCode = c; store.set('myCode', c); $('myCode').textContent = c; }
+  else if (c) alert('Kode harus 6 karakter.');
+};
+
+$('paste').onclick = async () => {
+  try { $('link').value = (await navigator.clipboard.readText()).trim(); }
+  catch(e){ $('link').focus(); $('sendMsg').textContent = 'Tekan lama di kolom lalu pilih "Tempel".'; }
+};
+
+function normalizeUrl(s){
+  s = (s||'').trim();
+  const m = s.match(/https?:\/\/\S+/i);       // ambil link walau tercampur teks chat
+  if (m) s = m[0];
+  else if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s)) s = 'https://' + s;
+  try { const u = new URL(s); return /^https?:$/.test(u.protocol) ? u.href : null; }
+  catch(e){ return null; }
+}
+
+$('sendBtn').onclick = async () => {
+  const url = normalizeUrl($('link').value);
+  if (!url){ $('sendMsg').textContent = '⚠️ Link tidak valid.'; return; }
+  $('sendBtn').disabled = true; $('sendMsg').textContent = 'Mengirim…';
+  try {
+    const r = await fetch(RELAY + topic(myCode), { method:'POST', body:url });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    $('sendMsg').textContent = '✅ Terkirim! Buka halaman ini di laptop → Terima → kode ' + myCode;
+    $('link').value = '';
+  } catch(e){
+    $('sendMsg').textContent = '❌ Gagal mengirim (' + e.message + '). Cek koneksi.';
+  } finally { $('sendBtn').disabled = false; }
+};
+$('link').addEventListener('keydown', e => { if (e.key==='Enter') $('sendBtn').click(); });
+
+/* ---------- TERIMA ---------- */
+let es = null; const seen = new Set();
+$('auto').checked = store.get('auto') === '1';
+$('auto').onchange = () => store.set('auto', $('auto').checked ? '1' : '0');
+
+function addItem(msg, fresh){
+  if (seen.has(msg.id)) return; seen.add(msg.id);
+  const url = normalizeUrl(msg.message); if (!url) return;
+  $('empty').classList.add('hide');
+  const li = document.createElement('li');
+  const d = document.createElement('div'); d.className='u';
+  const time = new Date(msg.time*1000).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  d.textContent = url;
+  const t = document.createElement('span'); t.className='t'; t.textContent = time; d.appendChild(t);
+  const a = document.createElement('a'); a.className='btn'; a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='Buka';
+  li.append(d, a);
+  if (fresh) li.classList.add('new');
+  $('list').prepend(li);
+  if (fresh && $('auto').checked) window.open(url, '_blank', 'noopener');
+}
+
+function join(code){
+  code = clean(code);
+  if (code.length !== 6){ $('joinMsg').textContent = '⚠️ Kode harus 6 karakter.'; return; }
+  store.set('recvCode', code);
+  $('joinCard').classList.add('hide'); $('listCard').classList.remove('hide');
+  $('list').innerHTML=''; seen.clear(); $('empty').classList.remove('hide');
+  $('status').textContent = 'Kode ' + code + ' · menyambung…';
+  const openedAt = Date.now()/1000;
+  if (es) es.close();
+  es = new EventSource(RELAY + topic(code) + '/sse?since=12h');
+  es.onopen = () => { $('dot').classList.add('ok'); $('status').textContent = 'Kode ' + code + ' · tersambung'; };
+  es.onerror = () => { $('dot').classList.remove('ok'); $('status').textContent = 'Kode ' + code + ' · menyambung ulang…'; };
+  es.onmessage = ev => {
+    try { const m = JSON.parse(ev.data); if (m.event==='message') addItem(m, m.time >= openedAt - 2); } catch(e){}
+  };
+}
+$('joinBtn').onclick = () => join($('code').value);
+$('code').addEventListener('keydown', e => { if (e.key==='Enter') join($('code').value); });
+$('leave').onclick = () => {
+  if (es) es.close(); es = null; store.del('recvCode');
+  $('listCard').classList.add('hide'); $('joinCard').classList.remove('hide'); $('code').value='';
+};
+
+/* ---------- start ---------- */
+const qs = new URLSearchParams(location.search);
+const qCode = clean(qs.get('k') || qs.get('kode'));
+if (qCode.length === 6){ show('recv'); join(qCode); }
+else {
+  const isPhone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  show(store.get('mode') || (isPhone ? 'send' : 'recv'));
+}
+</script>
+</body>
+</html>
