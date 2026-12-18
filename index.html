@@ -24,7 +24,7 @@
   .btn{padding:12px 16px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
   .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500}
   .btn.full{width:100%}
-  .codebig{font:700 40px/1 ui-monospace,Menlo,monospace;letter-spacing:8px;text-align:center;padding:8px 0}
+  .codebig{font:700 40px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;padding:8px 0}
   .msg{font-size:14px;color:var(--muted);margin-top:10px;min-height:1.5em}
   ul{list-style:none;margin:0;padding:0}
   li{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center}
@@ -52,17 +52,17 @@
 <body>
 <main>
   <h1>Kirim Link 📲➜💻</h1>
- 
+  <p class="sub">Tempel link di HP, buka di laptop mana pun — tanpa WhatsApp Web.</p>
 
   <div class="tabs">
-    <button id="tSend" class="on">📱 Kirim</button>
-    <button id="tRecv">💻 Terima</button>
+    <button id="tSend" class="on">📱 Kirim (HP)</button>
+    <button id="tRecv">💻 Terima (Laptop)</button>
   </div>
 
   <!-- KIRIM -->
   <section id="send">
     <div class="card">
-      <label>Kode kamu</label>
+      <label>Kode kamu (ketik kode ini di laptop)</label>
       <div class="codebig" id="myCode">------</div>
       <div class="row">
         <button class="btn ghost" id="newCode" style="flex:1">Ganti kode</button>
@@ -77,7 +77,7 @@
       <button class="btn ghost full" id="addLink" style="margin-top:10px">＋ Tambah link (opsional)</button>
       <div class="row">
         <button class="btn ghost" id="paste" style="flex:1">📋 Tempel</button>
-        <button class="btn" id="sendBtn" style="flex:2">Kirim</button>
+        <button class="btn" id="sendBtn" style="flex:2">Kirim ke laptop</button>
       </div>
       <div class="msg" id="sendMsg"></div>
     </div>
@@ -94,7 +94,7 @@
   <section id="recv" class="hide">
     <div class="card" id="joinCard">
       <label for="code">Masukkan kode dari HP</label>
-      <input id="code" class="code" maxlength="6" autocomplete="off" placeholder="ABC123">
+      <input id="code" class="code" maxlength="8" autocomplete="off" placeholder="ABCD2345">
       <button class="btn full" id="joinBtn" style="margin-top:10px">Sambungkan</button>
       <div class="msg" id="joinMsg"></div>
     </div>
@@ -114,12 +114,13 @@
     </div>
   </section>
 
-  
+  <small class="note">Link tersimpan 7 hari di perangkat ini lalu terhapus otomatis. Di server relay (ntfy.sh) link hanya ada ±12 jam — laptop yang belum pernah dipakai hanya melihat link 12 jam terakhir (pakai "Kirim ulang" di HP untuk link lebih lama). Jangan kirim link rahasia/berisi password.</small>
 </main>
 
 <script>
 const RELAY = 'https://ntfy.sh/';
 const PREFIX = 'kirimlink-v1-';
+const CODE_LEN = 8;
 const CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const $ = id => document.getElementById(id);
 const store = {
@@ -131,7 +132,7 @@ const topic = code => PREFIX + code.toUpperCase();
 const clean = s => (s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 
 function genCode(){
-  const a = new Uint32Array(6); crypto.getRandomValues(a);
+  const a = new Uint32Array(CODE_LEN); crypto.getRandomValues(a);
   return Array.from(a, n => CHARS[n % CHARS.length]).join('');
 }
 
@@ -148,7 +149,7 @@ $('tRecv').onclick = () => show('recv');
 
 /* ---------- KIRIM ---------- */
 let myCode = clean(store.get('myCode'));
-if (myCode.length !== 6){ myCode = genCode(); store.set('myCode', myCode); }
+if (myCode.length !== CODE_LEN){ myCode = genCode(); store.set('myCode', myCode); }
 $('myCode').textContent = myCode;
 
 $('newCode').onclick = () => {
@@ -156,9 +157,9 @@ $('newCode').onclick = () => {
   myCode = genCode(); store.set('myCode', myCode); $('myCode').textContent = myCode;
 };
 $('editCode').onclick = () => {
-  const c = clean(prompt('Masukkan kode 6 karakter:', myCode));
-  if (c.length === 6){ myCode = c; store.set('myCode', c); $('myCode').textContent = c; }
-  else if (c) alert('Kode harus 6 karakter.');
+  const c = clean(prompt('Masukkan kode ' + CODE_LEN + ' karakter:', myCode));
+  if (c.length === CODE_LEN){ myCode = c; store.set('myCode', c); $('myCode').textContent = c; }
+  else if (c) alert('Kode harus ' + CODE_LEN + ' karakter.');
 };
 
 const linkInputs = () => [...document.querySelectorAll('.linkIn')];
@@ -329,7 +330,7 @@ function addMsg(msg, fresh){
 
 function join(code){
   code = clean(code);
-  if (code.length !== 6){ $('joinMsg').textContent = '⚠️ Kode harus 6 karakter.'; return; }
+  if (code.length !== CODE_LEN){ $('joinMsg').textContent = '⚠️ Kode harus ' + CODE_LEN + ' karakter.'; return; }
   curCode = code; store.set('recvCode', code);
   $('joinCard').classList.add('hide'); $('listCard').classList.remove('hide');
   renderRecv();
@@ -362,8 +363,8 @@ setInterval(() => { if (curCode) renderRecv(); renderSent(); }, 60000);
 const qs = new URLSearchParams(location.search);
 const qCode = clean(qs.get('k') || qs.get('kode'));
 renderSent();
-if (qCode.length === 6){ show('recv'); join(qCode); }
-else if (store.get('mode') === 'recv' && clean(store.get('recvCode')).length === 6){ show('recv'); join(store.get('recvCode')); }
+if (qCode.length === CODE_LEN){ show('recv'); join(qCode); }
+else if (store.get('mode') === 'recv' && clean(store.get('recvCode')).length === CODE_LEN){ show('recv'); join(store.get('recvCode')); }
 else {
   const isPhone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   show(store.get('mode') || (isPhone ? 'send' : 'recv'));
