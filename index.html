@@ -17,15 +17,18 @@
   .tabs button.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
   label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-  textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif;resize:vertical}
-  input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font-size:16px}
-  input.code{font:600 26px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;text-transform:uppercase;text-align:center}
+  input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font-size:16px}
+  textarea{font:15px/1.4 system-ui,sans-serif;resize:vertical}
+  input.code{font:600 24px/1 ui-monospace,Menlo,monospace;letter-spacing:4px;text-transform:uppercase;text-align:center}
   .row{display:flex;gap:8px;margin-top:10px}
   .btn{padding:12px 16px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
   .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500}
   .btn.full{width:100%}
-  .codebig{font:700 40px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;padding:8px 0}
+  .btn.sm{padding:6px 10px;font-size:13px}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .codebig{font:700 36px/1 ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;padding:8px 0}
   .msg{font-size:14px;color:var(--muted);margin-top:10px;min-height:1.5em}
+  .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
   ul{list-style:none;margin:0;padding:0}
   li{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center}
   li:first-child{border-top:0}
@@ -33,19 +36,19 @@
   li .h{display:block;font-weight:600;font-size:15px}
   li .p{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   li .t{display:block;color:var(--muted);font-size:12px}
-  .new{animation:flash 1.5s}
+  li .del{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:8px}
+  li .del:hover{color:#ef4444}
+  .badge{display:inline-block;font-size:11px;font-weight:700;color:var(--accent-fg);background:var(--accent);border-radius:6px;padding:1px 6px;vertical-align:2px}
+  .new{animation:flash 2s}
   @keyframes flash{from{background:rgba(34,197,94,.25)}to{background:transparent}}
   .chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px;color:var(--fg)}
   .chk input{width:auto}
-  .hide{display:none}
-  .badge{display:inline-block;font-size:11px;font-weight:700;color:var(--accent-fg);background:var(--accent);border-radius:6px;padding:1px 6px;vertical-align:2px}
-  .btn.sm{padding:6px 10px;font-size:13px}
-  li .del{border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;padding:8px}
-  li .del:hover{color:#ef4444}
+  .hide{display:none!important}
   .lrow{display:flex;gap:8px;margin-top:8px}
   .lrow .x{padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:10px;font-size:18px;cursor:pointer}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9ca3af;margin-right:6px}
   .dot.ok{background:var(--accent)}
+  .dot.err{background:#ef4444}
   small.note{display:block;color:var(--muted);font-size:12px;margin-top:8px}
 </style>
 </head>
@@ -63,7 +66,7 @@
   <section id="send">
     <div class="card">
       <label>Kode kamu (ketik kode ini di laptop)</label>
-      <div class="codebig" id="myCode">------</div>
+      <div class="codebig" id="myCode">--------</div>
       <div class="row">
         <button class="btn ghost" id="newCode" style="flex:1">Ganti kode</button>
         <button class="btn ghost" id="editCode" style="flex:1">Pakai kode lain</button>
@@ -82,8 +85,8 @@
       <div class="msg" id="sendMsg"></div>
     </div>
     <div class="card hide" id="sentCard">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-        <label style="margin:0">Riwayat terkirim (7 hari)</label>
+      <div class="head">
+        <label style="margin:0">Link tersimpan (7 hari)</label>
         <button class="btn ghost sm" id="clearSent">Hapus semua</button>
       </div>
       <ul id="sentList"></ul>
@@ -94,46 +97,111 @@
   <section id="recv" class="hide">
     <div class="card" id="joinCard">
       <label for="code">Masukkan kode dari HP</label>
-      <input id="code" class="code" maxlength="8" autocomplete="off" placeholder="ABCD2345">
+      <input id="code" class="code" maxlength="12" autocomplete="off" placeholder="ABCD2345">
       <button class="btn full" id="joinBtn" style="margin-top:10px">Sambungkan</button>
       <div class="msg" id="joinMsg"></div>
     </div>
     <div class="card hide" id="listCard">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div><span class="dot" id="dot"></span><span id="status">Menyambung…</span></div>
-        <button class="btn ghost" id="leave" style="padding:6px 10px;font-size:13px">Keluar</button>
+      <div class="head">
+        <div><span class="dot" id="dot"></span><span id="status">Memuat…</span></div>
+        <button class="btn ghost sm" id="leave">Keluar</button>
       </div>
       <ul id="list"></ul>
+      <div class="msg" id="empty">Belum ada link. Kirim dari HP, nanti muncul di sini otomatis.</div>
       <div class="row">
         <button class="btn ghost hide" id="openAll" style="flex:2">Buka semua</button>
         <button class="btn ghost hide" id="clearAll" style="flex:1">🗑 Hapus semua</button>
       </div>
-      <div class="msg" id="empty">Belum ada link. Kirim dari HP, nanti muncul di sini otomatis.</div>
       <label class="chk"><input type="checkbox" id="auto"> Langsung buka link baru otomatis</label>
       <small class="note">Kalau "buka otomatis" diblokir browser, izinkan pop-up untuk halaman ini (ikon di address bar).</small>
     </div>
   </section>
 
-  <small class="note">Link tersimpan 7 hari di perangkat ini lalu terhapus otomatis. Di server relay (ntfy.sh) link hanya ada ±12 jam — laptop yang belum pernah dipakai hanya melihat link 12 jam terakhir (pakai "Kirim ulang" di HP untuk link lebih lama). Jangan kirim link rahasia/berisi password.</small>
+  <small class="note">Link tersimpan di database milikmu dan terhapus otomatis setelah 7 hari. Siapa pun yang tahu kodemu bisa melihat linknya — jangan kirim link rahasia/berisi password. Kalau pakai laptop orang lain, tekan "Keluar" setelah selesai.</small>
 </main>
 
 <script>
-const RELAY = 'https://ntfy.sh/';
-const PREFIX = 'kirimlink-v1-';
-const CODE_LEN = 8;
+const API = '/api/links';
+const CODE_LEN = 8;                       // panjang kode baru
+const CODE_OK = c => /^[A-Z0-9]{6,12}$/.test(c);  // kode lama/custom 6–12 tetap bisa
 const CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const DAY = 86400;
 const $ = id => document.getElementById(id);
 const store = {
   get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } },
   set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} },
   del(k){ try{ localStorage.removeItem(k) }catch(e){} }
 };
-const topic = code => PREFIX + code.toUpperCase();
 const clean = s => (s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const nowS = () => Date.now()/1000;
 
 function genCode(){
   const a = new Uint32Array(CODE_LEN); crypto.getRandomValues(a);
   return Array.from(a, n => CHARS[n % CHARS.length]).join('');
+}
+
+/* ---------- API ---------- */
+async function api(method, params, body){
+  const qs = new URLSearchParams(params).toString();
+  let r;
+  try {
+    r = await fetch(API + (qs ? '?' + qs : ''), {
+      method, headers: body ? {'Content-Type':'application/json'} : {},
+      body: body ? JSON.stringify(body) : undefined, cache: 'no-store'
+    });
+  } catch(e){ throw new Error('Tidak ada koneksi internet'); }
+  let data = {};
+  try { data = await r.json(); } catch(e){}
+  if (!r.ok) throw new Error(data.error || ('Server error ' + r.status));
+  return data;
+}
+
+/* ---------- link helpers ---------- */
+const URL_RE = /https?:\/\/.+?(?=https?:\/\/|[\s<>"']|$)/gi;
+function normalizeUrl(s){
+  s = (s||'').trim();
+  if (!/^https?:\/\//i.test(s) && /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s)) s = 'https://' + s;
+  try { const u = new URL(s); return /^https?:$/.test(u.protocol) ? u.href : null; }
+  catch(e){ return null; }
+}
+function extractUrls(text){
+  const out = [];
+  const found = (text||'').match(URL_RE) || (text||'').split(/\s+/);
+  for (const f of found){
+    const u = normalizeUrl(f.replace(/[.,;!?)\]]+$/, ''));
+    if (u && !out.includes(u)) out.push(u);
+  }
+  return out;
+}
+function fmtTime(t){
+  const d = new Date(t*1000), today = new Date();
+  const jam = d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+  if (d.toDateString() === today.toDateString()) return 'Hari ini ' + jam;
+  const kemarin = new Date(today); kemarin.setDate(today.getDate()-1);
+  if (d.toDateString() === kemarin.toDateString()) return 'Kemarin ' + jam;
+  return d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'}) + ' ' + jam;
+}
+// satu baris link; buttons = [[label, 'open' | fungsi, kelas]]
+function linkRow(item, buttons, flash){
+  const u = new URL(item.url);
+  const li = document.createElement('li'); li.title = item.url;
+  const d = document.createElement('div'); d.className='u';
+  const h = document.createElement('span'); h.className='h'; h.textContent = u.hostname.replace(/^www\./,'');
+  if (nowS() - item.time < DAY){
+    const b = document.createElement('span'); b.className='badge'; b.textContent='🆕 BARU'; h.append(' ', b);
+  }
+  const p = document.createElement('span'); p.className='p'; p.textContent = (u.pathname + u.search).replace(/^\/$/,'') || '/';
+  const t = document.createElement('span'); t.className='t'; t.textContent = fmtTime(item.time);
+  d.append(h, p, t); li.append(d);
+  for (const [label, fn, cls] of buttons){
+    const el = document.createElement(fn === 'open' ? 'a' : 'button');
+    el.className = cls; el.textContent = label;
+    if (fn === 'open'){ el.href = item.url; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
+    else el.onclick = fn;
+    li.append(el);
+  }
+  if (flash) li.classList.add('new');
+  return li;
 }
 
 /* ---------- tabs ---------- */
@@ -143,23 +211,24 @@ function show(mode){
   $('send').classList.toggle('hide', mode!=='send');
   $('recv').classList.toggle('hide', mode!=='recv');
   store.set('mode', mode);
+  if (mode === 'send') loadSent();
 }
 $('tSend').onclick = () => show('send');
 $('tRecv').onclick = () => show('recv');
 
-/* ---------- KIRIM ---------- */
+/* ---------- KIRIM (HP) ---------- */
 let myCode = clean(store.get('myCode'));
-if (myCode.length !== CODE_LEN){ myCode = genCode(); store.set('myCode', myCode); }
+if (!CODE_OK(myCode)){ myCode = genCode(); store.set('myCode', myCode); }
 $('myCode').textContent = myCode;
+function setMyCode(c){ myCode = c; store.set('myCode', c); $('myCode').textContent = c; loadSent(); }
 
 $('newCode').onclick = () => {
-  if (!confirm('Ganti kode? Laptop harus memasukkan kode baru.')) return;
-  myCode = genCode(); store.set('myCode', myCode); $('myCode').textContent = myCode;
+  if (confirm('Ganti kode? Laptop harus memasukkan kode baru, dan daftar link kode lama tidak tampil lagi di sini.')) setMyCode(genCode());
 };
 $('editCode').onclick = () => {
-  const c = clean(prompt('Masukkan kode ' + CODE_LEN + ' karakter:', myCode));
-  if (c.length === CODE_LEN){ myCode = c; store.set('myCode', c); $('myCode').textContent = c; }
-  else if (c) alert('Kode harus ' + CODE_LEN + ' karakter.');
+  const c = clean(prompt('Masukkan kode (6–12 huruf/angka):', myCode));
+  if (CODE_OK(c)) setMyCode(c);
+  else if (c) alert('Kode harus 6–12 huruf/angka.');
 };
 
 const linkInputs = () => [...document.querySelectorAll('.linkIn')];
@@ -174,38 +243,14 @@ function addLinkField(){
   return inp;
 }
 $('addLink').onclick = () => addLinkField();
-
 $('paste').onclick = async () => {
   const target = linkInputs().find(i => !i.value.trim()) || addLinkField();
   try { target.value = (await navigator.clipboard.readText()).trim(); }
   catch(e){ target.focus(); $('sendMsg').textContent = 'Tekan lama di kolom lalu pilih "Tempel".'; }
 };
-
-const URL_RE = /https?:\/\/.+?(?=https?:\/\/|[\s<>"']|$)/gi;
-function extractUrls(text){
-  const out = [];
-  const found = (text||'').match(URL_RE) || [(text||'').trim()];
-  for (const f of found){
-    const u = normalizeUrl(f.replace(/[.,;!?)\]]+$/, ''));
-    if (u && !out.includes(u)) out.push(u);
-  }
-  return out;
-}
-function normalizeUrl(s){
-  s = (s||'').trim();
-  const m = s.match(/https?:\/\/\S+/i);       // ambil link walau tercampur teks chat
-  if (m) s = m[0];
-  else if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(s)) s = 'https://' + s;
-  try { const u = new URL(s); return /^https?:$/.test(u.protocol) ? u.href : null; }
-  catch(e){ return null; }
-}
-
-// ambil semua link dari semua kolom (satu kolom boleh berisi beberapa link)
 function collectUrls(){
   const out = [];
-  for (const inp of linkInputs()){
-    for (const u of extractUrls(inp.value)) if (!out.includes(u)) out.push(u);
-  }
+  for (const inp of linkInputs()) for (const u of extractUrls(inp.value)) if (!out.includes(u)) out.push(u);
   return out;
 }
 
@@ -214,157 +259,119 @@ $('sendBtn').onclick = async () => {
   if (!urls.length){ $('sendMsg').textContent = '⚠️ Link tidak valid.'; return; }
   $('sendBtn').disabled = true; $('sendMsg').textContent = 'Mengirim…';
   try {
-    const r = await fetch(RELAY + topic(myCode), { method:'POST', body:urls.join('\n') });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const t = nowS(), sent = sentHist();
-    urls.forEach((url,i) => sent.push({id: t + '-' + i + '-' + Math.random().toString(36).slice(2,6), url, time: t}));
-    saveJ('sent', sent); renderSent();
-    $('sendMsg').textContent = '✅ ' + urls.length + ' link terkirim! Buka halaman ini di laptop → Terima → kode ' + myCode;
+    await api('POST', {}, { code: myCode, urls });
+    $('sendMsg').textContent = '✅ ' + urls.length + ' link terkirim! Di laptop: Terima → kode ' + myCode;
     $('link').value = '';
     document.querySelectorAll('#links .lrow').forEach(r => r.remove());
+    loadSent();
   } catch(e){
-    $('sendMsg').textContent = '❌ Gagal mengirim (' + e.message + '). Cek koneksi.';
+    $('sendMsg').textContent = '❌ Gagal mengirim: ' + e.message;
   } finally { $('sendBtn').disabled = false; }
 };
 
-/* ---------- riwayat & tampilan item ---------- */
-const DAY = 86400, KEEP = 7*DAY;                 // simpan 7 hari, label BARU 1 hari
-const nowS = () => Date.now()/1000;
-const loadJ = (k, d) => { try { return JSON.parse(store.get(k)) ?? d } catch(e){ return d } };
-const saveJ = (k, v) => store.set(k, JSON.stringify(v));
-
-function fmtTime(t){
-  const d = new Date(t*1000), today = new Date();
-  const jam = d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
-  if (d.toDateString() === today.toDateString()) return 'Hari ini ' + jam;
-  const kemarin = new Date(today); kemarin.setDate(today.getDate()-1);
-  if (d.toDateString() === kemarin.toDateString()) return 'Kemarin ' + jam;
-  return d.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'}) + ' ' + jam;
+async function loadSent(){
+  try {
+    const { items } = await api('GET', { code: myCode });
+    $('sentCard').classList.toggle('hide', !items.length);
+    $('sentList').innerHTML = '';
+    items.forEach(item => $('sentList').append(linkRow(item, [
+      ['✕', () => removeItem(myCode, item.id).then(loadSent), 'del'],
+    ])));
+  } catch(e){ /* daftar riwayat opsional, abaikan error */ }
 }
-
-// buat satu baris link; buttons = [[label, onclick, kelas]]
-function linkRow(item, buttons, flash){
-  const u = new URL(item.url);
-  const li = document.createElement('li'); li.title = item.url;
-  const d = document.createElement('div'); d.className='u';
-  const h = document.createElement('span'); h.className='h'; h.textContent = u.hostname.replace(/^www\./,'');
-  if (nowS() - item.time < DAY){
-    const b = document.createElement('span'); b.className='badge'; b.textContent='🆕 BARU'; h.append(' ', b);
-  }
-  const pth = document.createElement('span'); pth.className='p'; pth.textContent = (u.pathname + u.search).replace(/^\/$/,'') || '/';
-  const t = document.createElement('span'); t.className='t'; t.textContent = fmtTime(item.time);
-  d.append(h, pth, t);
-  li.append(d);
-  for (const [label, fn, cls] of buttons){
-    const el = fn === 'open' ? document.createElement('a') : document.createElement('button');
-    el.className = cls; el.textContent = label;
-    if (fn === 'open'){ el.href=item.url; el.target='_blank'; el.rel='noopener noreferrer'; }
-    else el.onclick = fn;
-    li.append(el);
-  }
-  if (flash) li.classList.add('new');
-  return li;
-}
-
-/* ---------- riwayat terkirim (HP) ---------- */
-function sentHist(){ return loadJ('sent', []).filter(x => nowS() - x.time < KEEP); }
-function renderSent(){
-  const list = sentHist(); saveJ('sent', list);
-  $('sentCard').classList.toggle('hide', !list.length);
-  $('sentList').innerHTML = '';
-  list.slice().sort((a,b)=>b.time-a.time).forEach(item => {
-    $('sentList').append(linkRow(item, [
-      ['Kirim ulang', () => { $('link').value = item.url; $('sendBtn').click(); }, 'btn ghost sm'],
-      ['✕', () => { saveJ('sent', sentHist().filter(x => x.id !== item.id)); renderSent(); }, 'del'],
-    ]));
-  });
-}
-$('clearSent').onclick = () => { if (confirm('Hapus semua riwayat terkirim di HP ini?')){ saveJ('sent', []); renderSent(); } };
+$('clearSent').onclick = async () => {
+  if (!confirm('Hapus semua link untuk kode ' + myCode + '? Link juga hilang dari laptop.')) return;
+  await removeItem(myCode, 'all').catch(e => alert('Gagal menghapus: ' + e.message));
+  loadSent();
+};
+const removeItem = (code, id) => api('DELETE', { code, id });
 
 /* ---------- TERIMA (laptop) ---------- */
-let es = null, curCode = null;
+let curCode = null, timer = null, known = null, items = [], loading = false;
 $('auto').checked = store.get('auto') === '1';
 $('auto').onchange = () => store.set('auto', $('auto').checked ? '1' : '0');
 
-const histKey = () => 'hist:' + curCode, delKey = () => 'del:' + curCode;
-function getHist(){ return loadJ(histKey(), []).filter(x => nowS() - x.time < KEEP); }
-function getDel(){ return loadJ(delKey(), []).filter(x => nowS() - x.time < KEEP); }
-
+function setStatus(text, state){
+  $('status').textContent = text;
+  $('dot').className = 'dot' + (state ? ' ' + state : '');
+}
 function renderRecv(flashIds){
-  const list = getHist(); saveJ(histKey(), list); saveJ(delKey(), getDel());
   $('list').innerHTML = '';
-  list.slice().sort((a,b)=> b.time-a.time || a.id.localeCompare(b.id)).forEach(item => {
-    $('list').append(linkRow(item, [
-      ['Buka', 'open', 'btn'],
-      ['✕', () => deleteItem(item), 'del'],
-    ], flashIds && flashIds.has(item.id)));
-  });
-  $('empty').classList.toggle('hide', list.length > 0);
-  $('openAll').classList.toggle('hide', list.length < 2);
-  $('clearAll').classList.toggle('hide', list.length < 1);
-  $('openAll').textContent = 'Buka semua (' + list.length + ')';
+  items.forEach(item => $('list').append(linkRow(item, [
+    ['Buka', 'open', 'btn'],
+    ['✕', () => deleteRecv(item.id), 'del'],
+  ], flashIds && flashIds.has(item.id))));
+  $('empty').classList.toggle('hide', items.length > 0);
+  $('openAll').classList.toggle('hide', items.length < 2);
+  $('clearAll').classList.toggle('hide', items.length < 1);
+  $('openAll').textContent = 'Buka semua (' + items.length + ')';
 }
-function deleteItem(item){
-  saveJ(histKey(), getHist().filter(x => x.id !== item.id));
-  const del = getDel(); del.push({id:item.id, time:item.time}); saveJ(delKey(), del);
-  renderRecv();
+async function refresh(){
+  if (!curCode || loading) return;
+  loading = true;
+  const code = curCode;
+  try {
+    const data = await api('GET', { code });
+    if (code !== curCode) return;
+    const fresh = new Set();
+    if (known) data.items.forEach(it => { if (!known.has(it.id)) fresh.add(it.id); });
+    known = new Set(data.items.map(it => it.id));
+    items = data.items;
+    renderRecv(fresh);
+    setStatus('Kode ' + code + ' · tersambung', 'ok');
+    if (fresh.size && $('auto').checked)
+      items.filter(it => fresh.has(it.id)).reverse().forEach(it => window.open(it.url, '_blank', 'noopener'));
+  } catch(e){
+    setStatus('Kode ' + code + ' · ' + e.message + ', mencoba lagi…', 'err');
+  } finally { loading = false; }
 }
-$('clearAll').onclick = () => {
-  if (!confirm('Hapus semua link dari daftar di laptop ini?')) return;
-  const del = getDel().concat(getHist().map(x => ({id:x.id, time:x.time})));
-  saveJ(delKey(), del); saveJ(histKey(), []); renderRecv();
-};
-
-function addMsg(msg, fresh){
-  const hist = getHist(), del = new Set(getDel().map(x => x.id)), have = new Set(hist.map(x => x.id));
-  const added = new Set();
-  extractUrls(msg.message).forEach((url, i) => {
-    const id = msg.id + '-' + i;
-    if (have.has(id) || del.has(id) || nowS() - msg.time >= KEEP) return;
-    hist.push({id, url, time: msg.time}); added.add(id);
-  });
-  if (!added.size) return;
-  saveJ(histKey(), hist); renderRecv(fresh ? added : null);
-  if (fresh && $('auto').checked) hist.filter(x => added.has(x.id)).forEach(x => window.open(x.url, '_blank', 'noopener'));
+function schedule(){
+  clearTimeout(timer);
+  if (!curCode) return;
+  // cek tiap 5 detik saat tab terlihat, tiap 60 detik saat tab di belakang
+  timer = setTimeout(async () => { await refresh(); schedule(); }, document.hidden ? 60000 : 5000);
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && curCode){ refresh(); schedule(); } });
 
 function join(code){
   code = clean(code);
-  if (code.length !== CODE_LEN){ $('joinMsg').textContent = '⚠️ Kode harus ' + CODE_LEN + ' karakter.'; return; }
-  curCode = code; store.set('recvCode', code);
+  if (!CODE_OK(code)){ $('joinMsg').textContent = '⚠️ Kode harus 6–12 huruf/angka.'; return; }
+  curCode = code; known = null; items = [];
+  store.set('recvCode', code);
   $('joinCard').classList.add('hide'); $('listCard').classList.remove('hide');
-  renderRecv();
-  $('status').textContent = 'Kode ' + code + ' · menyambung…';
-  const openedAt = nowS();
-  if (es) es.close();
-  es = new EventSource(RELAY + topic(code) + '/sse?since=12h');
-  es.onopen = () => { $('dot').classList.add('ok'); $('status').textContent = 'Kode ' + code + ' · tersambung'; };
-  es.onerror = () => { $('dot').classList.remove('ok'); $('status').textContent = 'Kode ' + code + ' · menyambung ulang…'; };
-  es.onmessage = ev => {
-    try { const m = JSON.parse(ev.data); if (m.event==='message') addMsg(m, m.time >= openedAt - 2); } catch(e){}
-  };
+  renderRecv(); $('empty').textContent = 'Memuat…';
+  setStatus('Kode ' + code + ' · memuat…');
+  refresh().then(() => { $('empty').textContent = 'Belum ada link. Kirim dari HP, nanti muncul di sini otomatis.'; });
+  schedule();
 }
+async function deleteRecv(id){
+  try { await removeItem(curCode, id); items = items.filter(it => it.id !== id); renderRecv(); }
+  catch(e){ alert('Gagal menghapus: ' + e.message); }
+}
+$('clearAll').onclick = async () => {
+  if (!confirm('Hapus semua link? Link juga hilang dari HP.')) return;
+  try { await removeItem(curCode, 'all'); items = []; renderRecv(); }
+  catch(e){ alert('Gagal menghapus: ' + e.message); }
+};
 $('openAll').onclick = () => {
-  const links = getHist().sort((a,b)=>a.time-b.time).map(x => x.url);
   let blocked = false;
-  for (const l of links){ const w = window.open(l, '_blank'); if (!w) blocked = true; }
+  items.slice().reverse().forEach(it => { if (!window.open(it.url, '_blank')) blocked = true; });
   if (blocked) alert('Sebagian tab diblokir browser. Izinkan pop-up untuk halaman ini (ikon di address bar), lalu coba lagi.');
 };
 $('joinBtn').onclick = () => join($('code').value);
 $('code').addEventListener('keydown', e => { if (e.key==='Enter') join($('code').value); });
 $('leave').onclick = () => {
-  if (es) es.close(); es = null; curCode = null; store.del('recvCode');
+  clearTimeout(timer); curCode = null; store.del('recvCode');
   $('listCard').classList.add('hide'); $('joinCard').classList.remove('hide'); $('code').value='';
 };
-// perbarui label BARU & hapus yang lewat 7 hari tiap menit
-setInterval(() => { if (curCode) renderRecv(); renderSent(); }, 60000);
+// perbarui label BARU tiap menit
+setInterval(() => { if (curCode) renderRecv(); }, 60000);
 
 /* ---------- start ---------- */
 const qs = new URLSearchParams(location.search);
 const qCode = clean(qs.get('k') || qs.get('kode'));
-renderSent();
-if (qCode.length === CODE_LEN){ show('recv'); join(qCode); }
-else if (store.get('mode') === 'recv' && clean(store.get('recvCode')).length === CODE_LEN){ show('recv'); join(store.get('recvCode')); }
+if (CODE_OK(qCode)){ show('recv'); join(qCode); }
+else if (store.get('mode') === 'recv' && CODE_OK(clean(store.get('recvCode')))){ show('recv'); join(store.get('recvCode')); }
 else {
   const isPhone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   show(store.get('mode') || (isPhone ? 'send' : 'recv'));
